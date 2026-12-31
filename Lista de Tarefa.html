@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Lista de Tarefas</title>
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: system-ui, sans-serif;
+      padding: 20px;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 28px;
+    }
+    h1 { font-size: 1.4rem; margin-bottom: 20px; }
+    .entrada { display: flex; gap: 8px; margin-bottom: 20px; }
+    #campo {
+      flex: 1;
+      padding: 10px 14px;
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      color: #e2e8f0;
+      font-size: .95rem;
+      outline: none;
+    }
+    #campo:focus { border-color: #38bdf8; }
+    #botaoadd {
+      padding: 10px 18px;
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #lista { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    #lista li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    #lista li.concluida { text-decoration: line-through; opacity: .55; }
+    #lista li button {
+      background: transparent;
+      border: none;
+      color: #f87171;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>Minha Lista de Tarefas</h1>
+    <div class="entrada">
+      <input type="text" id="campo" placeholder="O que precisa ser feito?">
+      <button id="botaoadd">Adicionar</button>
+    </div>
+    <ul id="lista"></ul>
+  </div>
+
+  <script>
+    const campo = document.getElementById('campo');
+    const botaoadd = document.getElementById('botaoadd');
+    const lista = document.getElementById('lista');
+
+    let tarefas = [];
+
+    function adicionarTarefa() {
+      const texto = campo.value.trim();
+      if (!texto) return;
+      tarefas.push({ texto, concluida: false });
+      campo.value = '';
+      render();
+    }
+
+    function render() {
+      lista.innerHTML = tarefas.map((t, i) => `
+        <li class="${t.concluida ? 'concluida' : ''}" data-i="${i}">
+          ${t.texto}
+          <button data-remover="${i}">×</button>
+        </li>
+      `).join('');
+    }
+
+    lista.addEventListener('click', e => {
+      if (e.target.tagName === 'BUTTON') {
+        tarefas.splice(e.target.dataset.remover, 1);
+      } else {
+        tarefas[e.target.dataset.i].concluida = !tarefas[e.target.dataset.i].concluida;
+      }
+      render();
+    });
+
+    botaoadd.addEventListener('click', adicionarTarefa);
+    campo.addEventListener('keydown', e => e.key === 'Enter' && adicionarTarefa());
+
+    render();
+  </script>
+</body>
+</html>
